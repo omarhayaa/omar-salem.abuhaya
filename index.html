@@ -1,681 +1,2408 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>متجر اللابتوب - الصفحة الرئيسية</title>
+    <title>User Management System - PHP OOP Project</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
-        
-        body {
-            font-family: 'Cairo', sans-serif;
-        }
-        
         .gradient-bg {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .code-block {
+            background: #1a1a1a;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .file-tree {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            border-left: 3px solid #667eea;
+            font-size: 13px;
+        }
+        .hover-scale {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateY(0);
+        }
+        .hover-scale:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
         
-        .card-hover {
+        /* Enhanced animations for mobile touch */
+        .hover-scale:active {
+            transform: translateY(-4px) scale(1.01);
+            transition: all 0.1s ease;
+        }
+        
+        /* Floating animation for feature cards */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .float-animation:nth-child(2) {
+            animation-delay: -2s;
+        }
+        
+        .float-animation:nth-child(3) {
+            animation-delay: -4s;
+        }
+        
+        .float-animation:nth-child(4) {
+            animation-delay: -1s;
+        }
+        
+        /* Pulse animation for icons */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* Slide in animation */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .slide-in {
+            animation: slideInUp 0.6s ease-out forwards;
+        }
+        
+        /* Gradient hover effect for navigation buttons */
+        .nav-btn {
+            position: relative;
+            overflow: hidden;
             transition: all 0.3s ease;
         }
         
-        .card-hover:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
         }
         
-        .price-tag {
-            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+        
+        /* Enhanced card shadows with color */
+        .card-shadow {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .card-shadow:hover {
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.15);
+            border-color: rgba(102, 126, 234, 0.2);
+        }
+        
+        /* Ripple effect for buttons */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ripple::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .ripple:active::after {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* Ripple effect animation */
+        .ripple-effect {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* Disable animations on mobile for better performance */
+        @media (max-width: 640px) {
+            .float-animation {
+                animation: none;
+            }
+            
+            .pulse-animation {
+                animation: pulse 3s ease-in-out infinite;
+            }
+        }
+        
+        /* ===== ENHANCED RESPONSIVE DESIGN FOR ALL DEVICES ===== */
+        
+        /* Base responsive container */
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        /* ===== MOBILE PHONES (320px - 480px) ===== */
+        @media (max-width: 480px) {
+            .container {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+                max-width: 100%;
+            }
+            
+            /* Header adjustments */
+            header {
+                padding: 1rem 0;
+            }
+            
+            header h1 {
+                font-size: 1.25rem !important;
+                line-height: 1.3;
+                margin-bottom: 0.5rem;
+            }
+            
+            header p {
+                font-size: 0.75rem;
+            }
+            
+            /* Navigation for mobile */
+            nav {
+                padding: 0.5rem 0;
+            }
+            
+            .nav-btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.75rem;
+                min-width: auto;
+                flex: 1;
+                margin: 0.125rem;
+                border-radius: 0.5rem;
+            }
+            
+            .nav-btn i {
+                display: none;
+            }
+            
+            /* Cards and content */
+            .card-shadow {
+                padding: 1rem;
+                margin-bottom: 1rem;
+                border-radius: 1rem;
+            }
+            
+            .text-3xl { font-size: 1.25rem !important; }
+            .text-2xl { font-size: 1.125rem !important; }
+            .text-xl { font-size: 1rem !important; }
+            .text-lg { font-size: 0.95rem !important; }
+            
+            /* Grid adjustments */
+            .grid {
+                grid-template-columns: 1fr !important;
+                gap: 1rem;
+            }
+            
+            /* Code blocks */
+            .code-block {
+                font-size: 9px;
+                padding: 0.5rem;
+                border-radius: 0.5rem;
+                overflow-x: auto;
+            }
+            
+            .file-tree {
+                font-size: 10px;
+                padding: 0.75rem;
+                line-height: 1.4;
+            }
+            
+            /* Disable hover effects on mobile */
+            .hover-scale:hover {
+                transform: none !important;
+            }
+            
+            /* Better touch targets */
+            button, .nav-btn, a {
+                min-height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                touch-action: manipulation;
+            }
+            
+            /* Footer adjustments */
+            footer {
+                padding: 2rem 0;
+            }
+            
+            footer .grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+        
+        /* ===== LARGE MOBILE PHONES (481px - 640px) ===== */
+        @media (min-width: 481px) and (max-width: 640px) {
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+                max-width: 100%;
+            }
+            
+            header h1 {
+                font-size: 1.5rem !important;
+            }
+            
+            .nav-btn {
+                padding: 0.625rem 1rem;
+                font-size: 0.875rem;
+                margin: 0.125rem;
+            }
+            
+            .card-shadow {
+                padding: 1.25rem;
+                border-radius: 1rem;
+            }
+            
+            .text-3xl { font-size: 1.5rem !important; }
+            .text-2xl { font-size: 1.25rem !important; }
+            .text-xl { font-size: 1.125rem !important; }
+            
+            .code-block {
+                font-size: 10px;
+                padding: 0.75rem;
+            }
+            
+            .file-tree {
+                font-size: 11px;
+                padding: 1rem;
+            }
+            
+            footer .grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+        }
+        
+        /* ===== TABLETS PORTRAIT (641px - 768px) ===== */
+        @media (min-width: 641px) and (max-width: 768px) {
+            .container {
+                max-width: 100%;
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+            
+            header h1 {
+                font-size: 1.75rem !important;
+            }
+            
+            .nav-btn {
+                padding: 0.75rem 1.25rem;
+                font-size: 0.875rem;
+                margin: 0.25rem;
+            }
+            
+            .card-shadow {
+                padding: 1.5rem;
+                border-radius: 1.25rem;
+            }
+            
+            .grid.grid-cols-1.sm\\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+            
+            .grid.grid-cols-1.lg\\:grid-cols-4 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+            
+            .code-block {
+                font-size: 11px;
+                padding: 1rem;
+            }
+            
+            .file-tree {
+                font-size: 12px;
+                padding: 1.25rem;
+            }
+            
+            footer .grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.5rem;
+            }
+        }
+        
+        /* ===== TABLETS LANDSCAPE (769px - 1024px) ===== */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .container {
+                max-width: 95%;
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+            
+            header h1 {
+                font-size: 2rem !important;
+            }
+            
+            .nav-btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+                margin: 0.25rem;
+            }
+            
+            .card-shadow {
+                padding: 2rem;
+                border-radius: 1.5rem;
+            }
+            
+            .grid.grid-cols-1.lg\\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+            
+            .grid.grid-cols-1.lg\\:grid-cols-4 {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 2rem;
+            }
+            
+            .code-block {
+                font-size: 12px;
+                padding: 1.25rem;
+            }
+            
+            .file-tree {
+                font-size: 13px;
+                padding: 1.5rem;
+            }
+        }
+        
+        /* ===== SMALL LAPTOPS (1025px - 1366px) ===== */
+        @media (min-width: 1025px) and (max-width: 1366px) {
+            .container {
+                max-width: 1200px;
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+            
+            header h1 {
+                font-size: 2.25rem !important;
+            }
+            
+            .nav-btn {
+                padding: 0.875rem 1.75rem;
+                font-size: 0.95rem;
+                margin: 0.25rem;
+            }
+            
+            .card-shadow {
+                padding: 2.25rem;
+                border-radius: 1.5rem;
+            }
+            
+            .code-block {
+                font-size: 13px;
+                padding: 1.5rem;
+            }
+            
+            .file-tree {
+                font-size: 14px;
+                padding: 1.75rem;
+            }
+        }
+        
+        /* ===== LARGE LAPTOPS & DESKTOPS (1367px+) ===== */
+        @media (min-width: 1367px) {
+            .container {
+                max-width: 1400px;
+                padding-left: 2.5rem;
+                padding-right: 2.5rem;
+            }
+            
+            header h1 {
+                font-size: 2.5rem !important;
+            }
+            
+            .nav-btn {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+                margin: 0.25rem;
+            }
+            
+            .card-shadow {
+                padding: 2.5rem;
+                border-radius: 2rem;
+            }
+            
+            .code-block {
+                font-size: 14px;
+                padding: 2rem;
+            }
+            
+            .file-tree {
+                font-size: 15px;
+                padding: 2rem;
+            }
+        }
+        
+        /* ===== ULTRA-WIDE SCREENS (1920px+) ===== */
+        @media (min-width: 1920px) {
+            .container {
+                max-width: 1600px;
+            }
+            
+            header h1 {
+                font-size: 3rem !important;
+            }
+            
+            .card-shadow {
+                padding: 3rem;
+            }
+            
+            .code-block {
+                font-size: 15px;
+                padding: 2.5rem;
+            }
+        }
+        
+        /* ===== MOBILE SIDEBAR STYLES ===== */
+        .sidebar-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: right 0.5s;
+        }
+        
+        .sidebar-btn:hover::before {
+            right: 100%;
+        }
+        
+        .sidebar-btn.active {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-right-color: #2563eb;
+            color: #1d4ed8;
+        }
+        
+        .sidebar-btn.active i {
+            color: #2563eb;
+        }
+        
+        /* Sidebar animation */
+        #sidebar.open {
+            transform: translateX(0);
+        }
+        
+        #sidebarOverlay.show {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Mobile hamburger animation */
+        #mobileMenuBtn {
+            transition: all 0.3s ease;
+        }
+        
+        #mobileMenuBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        #mobileMenuBtn.active {
+            background: #ef4444;
             color: white;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            display: inline-block;
         }
         
-        .btn-primary {
-            background: linear-gradient(45deg, #4facfe, #00f2fe);
-            transition: all 0.3s ease;
+        #mobileMenuBtn.active i::before {
+            content: '\f00d'; /* fa-times */
         }
         
-        .btn-primary:hover {
-            transform: scale(1.05);
-            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        /* Smooth sidebar scroll */
+        #sidebar {
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        #sidebar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        #sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+        #sidebar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* ===== ENHANCED NAVIGATION RESPONSIVE ===== */
+        @media (max-width: 1023px) {
+            /* Hide desktop navigation on mobile/tablet */
+            .desktop-nav {
+                display: none !important;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            /* Hide mobile elements on desktop */
+            #mobileMenuBtn,
+            #sidebar,
+            #sidebarOverlay {
+                display: none !important;
+            }
+        }
+        
+        /* ===== CODE BLOCKS ENHANCED RESPONSIVE ===== */
+        .code-block {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #4a5568 #2d3748;
+        }
+        
+        .code-block::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .code-block::-webkit-scrollbar-track {
+            background: #2d3748;
+            border-radius: 4px;
+        }
+        
+        .code-block::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 4px;
+        }
+        
+        .code-block::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+        
+        .code-block pre {
+            white-space: pre;
+            word-wrap: normal;
+            overflow-wrap: normal;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+        
+        /* ===== IMAGES RESPONSIVE ===== */
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+        }
+        
+        /* ===== ENHANCED TOUCH INTERACTIONS ===== */
+        @media (hover: none) and (pointer: coarse) {
+            .hover-scale {
+                transition: transform 0.2s ease;
+            }
+            
+            .hover-scale:active {
+                transform: scale(0.98);
+            }
+            
+            .nav-btn:active {
+                transform: scale(0.95);
+                background-color: rgba(59, 130, 246, 0.1);
+            }
+        }
+        
+        /* ===== ACCESSIBILITY IMPROVEMENTS ===== */
+        @media (prefers-reduced-motion: reduce) {
+            .float-animation,
+            .pulse-animation,
+            .hover-scale,
+            .slide-in {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+        
+        /* ===== PRINT STYLES ===== */
+        @media print {
+            .nav-btn,
+            nav,
+            footer {
+                display: none !important;
+            }
+            
+            .card-shadow {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+            
+            .code-block {
+                background: #f7fafc !important;
+                color: #2d3748 !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+        
+        /* ===== HIGH DPI DISPLAYS ===== */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .card-shadow {
+                border-width: 0.5px;
+            }
+            
+            .code-block {
+                border-width: 0.5px;
+            }
         }
     </style>
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-50 min-h-screen">
     <!-- Header -->
-    <header class="gradient-bg shadow-lg sticky top-0 z-50">
-        <div class="container mx-auto px-4">
-            <nav class="flex items-center justify-between py-4">
-                <div class="flex items-center space-x-4">
-                    <div class="bg-white p-2 rounded-lg">
-                        <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 14H4v-4h11v4zm0-5H4V9h11v4zm5 5h-4V9h4v9z"/>
-                        </svg>
-                    </div>
-                    <h1 class="text-white text-xl font-bold">متجر اللابتوب</h1>
+    <header class="gradient-bg text-white py-4 sm:py-6 shadow-lg">
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold flex items-center justify-center sm:justify-start">
+                        <i class="fas fa-users mr-2 sm:mr-3 text-lg sm:text-xl lg:text-2xl"></i>
+                        <span class="break-words">User Management System</span>
+                    </h1>
+                    <p class="text-blue-100 mt-1 text-sm sm:text-base">Complete PHP OOP Implementation</p>
                 </div>
-                
-                <ul class="flex space-x-8 text-white">
-                    <li><a href="index.html" class="hover:text-blue-200 transition-colors font-medium">الرئيسية</a></li>
-                    
-                    <li><a href="contact.html" class="hover:text-blue-200 transition-colors font-medium">اتصل بنا</a></li>
-                    <li><a href="services.html" class="hover:text-blue-200 transition-colors font-medium">ماذا نقدم</a></li>
-                    <li><a href="about.html" class="hover:text-blue-200 transition-colors font-medium">من نحن</a></li>
-                </ul>
-            </nav>
+                <div class="text-center sm:text-right">
+                    <div class="text-xs sm:text-sm text-blue-100">Ready to Deploy</div>
+                    <div class="text-xs text-blue-200 mt-1">Full Source Code Included</div>
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="gradient-bg py-20">
-        <div class="container mx-auto px-4 text-center">
-            <h1 class="text-5xl font-bold text-white mb-6">الأكثر مبيعًا</h1>
-            <p class="text-xl text-blue-100 mb-8">اكتشف أحدث أجهزة اللابتوب والتقنيات المتطورة</p>
+    <!-- Mobile Hamburger Button -->
+    <div class="lg:hidden fixed top-4 right-4 z-50">
+        <button id="mobileMenuBtn" class="bg-white shadow-lg rounded-lg p-3 text-gray-700 hover:text-blue-600 transition-colors">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out z-50 lg:hidden">
+        <div class="p-6">
+            <!-- Sidebar Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center">
+                    <i class="fas fa-users text-blue-600 text-2xl mr-3"></i>
+                    <h3 class="text-lg font-bold text-gray-800">القائمة</h3>
+                </div>
+                <button id="closeSidebarBtn" class="text-gray-500 hover:text-red-500 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Menu Items -->
+            <div class="space-y-3">
+                <button onclick="showSection('overview'); closeSidebar();" class="sidebar-btn w-full text-right p-4 rounded-lg font-medium transition-all bg-blue-50 text-blue-700 border-r-4 border-blue-600">
+                    <div class="flex items-center justify-between">
+                        <i class="fas fa-info-circle text-blue-600"></i>
+                        <span>نظرة عامة</span>
+                    </div>
+                </button>
+                <button onclick="showSection('structure'); closeSidebar();" class="sidebar-btn w-full text-right p-4 rounded-lg font-medium transition-all text-gray-700 hover:bg-gray-50 border-r-4 border-transparent hover:border-gray-300">
+                    <div class="flex items-center justify-between">
+                        <i class="fas fa-folder-tree text-gray-600"></i>
+                        <span>هيكل المشروع</span>
+                    </div>
+                </button>
+                <button onclick="showSection('classes'); closeSidebar();" class="sidebar-btn w-full text-right p-4 rounded-lg font-medium transition-all text-gray-700 hover:bg-gray-50 border-r-4 border-transparent hover:border-gray-300">
+                    <div class="flex items-center justify-between">
+                        <i class="fas fa-cube text-gray-600"></i>
+                        <span>الكلاسات</span>
+                    </div>
+                </button>
+                <button onclick="showSection('database'); closeSidebar();" class="sidebar-btn w-full text-right p-4 rounded-lg font-medium transition-all text-gray-700 hover:bg-gray-50 border-r-4 border-transparent hover:border-gray-300">
+                    <div class="flex items-center justify-between">
+                        <i class="fas fa-database text-gray-600"></i>
+                        <span>قاعدة البيانات</span>
+                    </div>
+                </button>
+                <button onclick="showSection('pages'); closeSidebar();" class="sidebar-btn w-full text-right p-4 rounded-lg font-medium transition-all text-gray-700 hover:bg-gray-50 border-r-4 border-transparent hover:border-gray-300">
+                    <div class="flex items-center justify-between">
+                        <i class="fas fa-file-code text-gray-600"></i>
+                        <span>الصفحات</span>
+                    </div>
+                </button>
+                <button onclick="showSection('setup'); closeSidebar();" class="sidebar-btn w-full text-right p-4 rounded-lg font-medium transition-all text-gray-700 hover:bg-gray-50 border-r-4 border-transparent hover:border-gray-300">
+                    <div class="flex items-center justify-between">
+                        <i class="fas fa-cog text-gray-600"></i>
+                        <span>التثبيت</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <div class="text-center text-sm text-gray-500">
+                    <i class="fas fa-code text-blue-600 mb-2"></i>
+                    <p>نظام إدارة المستخدمين</p>
+                    <p class="text-xs">PHP OOP Project</p>
+                </div>
+            </div>
         </div>
-    </section>
+    </nav>
+
+    <!-- Desktop Navigation (Hidden on Mobile) -->
+    <nav class="bg-white shadow-md sticky top-0 z-30 hidden lg:block">
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="flex justify-center gap-8 py-4">
+                <button onclick="showSection('overview')" class="nav-btn ripple px-4 py-2 rounded-lg font-medium transition-colors bg-blue-100 text-blue-700">
+                    <i class="fas fa-info-circle mr-2"></i>Overview
+                </button>
+                <button onclick="showSection('structure')" class="nav-btn ripple px-4 py-2 rounded-lg font-medium transition-colors text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-folder-tree mr-2"></i>Structure
+                </button>
+                <button onclick="showSection('classes')" class="nav-btn ripple px-4 py-2 rounded-lg font-medium transition-colors text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-cube mr-2"></i>Classes
+                </button>
+                <button onclick="showSection('database')" class="nav-btn ripple px-4 py-2 rounded-lg font-medium transition-colors text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-database mr-2"></i>Database
+                </button>
+                <button onclick="showSection('pages')" class="nav-btn ripple px-4 py-2 rounded-lg font-medium transition-colors text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-file-code mr-2"></i>Pages
+                </button>
+                <button onclick="showSection('setup')" class="nav-btn ripple px-4 py-2 rounded-lg font-medium transition-colors text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-cog mr-2"></i>Setup
+                </button>
+            </div>
+        </div>
+    </nav>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 py-16">
+    <main class="container mx-auto px-4 sm:px-6 py-4 sm:py-8">
+        <!-- Overview Section -->
+        <section id="overview" class="section-content">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
+                <div class="card-shadow bg-white rounded-xl p-4 sm:p-6 hover-scale">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-green-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">Complete Implementation</h3>
+                            <p class="text-gray-600">Ready-to-use PHP system</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed">
+                        Full working User Management System with all required features: user registration, login, 
+                        profile management, admin panel, file uploads, and complete CRUD operations using OOP principles.
+                    </p>
+                </div>
+
+                <div class="card-shadow bg-white rounded-xl p-6 hover-scale">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-3 rounded-lg mr-4">
+                            <i class="fas fa-code text-blue-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">OOP Implementation</h3>
+                            <p class="text-gray-600">Professional code structure</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-gray-700">
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>User Class with encapsulation</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Database Class for connections</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Auth Class for security</li>
+                        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Clean, commented code</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+                <div class="card-shadow bg-white rounded-xl p-4 sm:p-6 text-center hover-scale float-animation">
+                    <div class="bg-blue-100 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center pulse-animation">
+                        <i class="fas fa-user-plus text-blue-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">User Registration</h4>
+                    <p class="text-sm text-gray-600">Complete signup with validation and image upload</p>
+                </div>
+                <div class="card-shadow bg-white rounded-xl p-6 text-center hover-scale float-animation">
+                    <div class="bg-green-100 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center pulse-animation">
+                        <i class="fas fa-sign-in-alt text-green-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Authentication</h4>
+                    <p class="text-sm text-gray-600">Secure login with session management</p>
+                </div>
+                <div class="card-shadow bg-white rounded-xl p-6 text-center hover-scale float-animation">
+                    <div class="bg-purple-100 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center pulse-animation">
+                        <i class="fas fa-edit text-purple-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Profile Management</h4>
+                    <p class="text-sm text-gray-600">Edit profile details and change photos</p>
+                </div>
+                <div class="card-shadow bg-white rounded-xl p-6 text-center hover-scale float-animation">
+                    <div class="bg-red-100 p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center pulse-animation">
+                        <i class="fas fa-user-shield text-red-600 text-2xl"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 mb-2">Admin Panel</h4>
+                    <p class="text-sm text-gray-600">Manage all users with full CRUD operations</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- File Structure Section -->
+        <section id="structure" class="section-content hidden">
+            <div class="card-shadow bg-white rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-folder-tree text-green-600 mr-3"></i>
+                    Complete Project Structure
+                </h3>
+                <div class="file-tree p-3 sm:p-4 lg:p-6 rounded-lg text-xs sm:text-sm overflow-x-auto">
+                    <div class="space-y-1">
+                        <div class="font-bold text-lg mb-3"><i class="fas fa-folder text-yellow-600"></i> user-management-system/</div>
+                        
+                        <div class="ml-4"><i class="fas fa-folder text-yellow-600"></i> <strong>classes/</strong></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-blue-600"></i> Database.php <span class="text-gray-500">- Database connection class</span></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-blue-600"></i> User.php <span class="text-gray-500">- Main User class with CRUD</span></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-blue-600"></i> Auth.php <span class="text-gray-500">- Authentication & session handling</span></div>
+                        
+                        <div class="ml-4 mt-3"><i class="fas fa-folder text-yellow-600"></i> <strong>config/</strong></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-green-600"></i> database.php <span class="text-gray-500">- Database configuration</span></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-green-600"></i> constants.php <span class="text-gray-500">- Application constants</span></div>
+                        
+                        <div class="ml-4 mt-3"><i class="fas fa-folder text-yellow-600"></i> <strong>uploads/</strong></div>
+                        <div class="ml-8"><i class="fas fa-folder text-yellow-600"></i> profiles/ <span class="text-gray-500">- User profile images</span></div>
+                        <div class="ml-12"><i class="fas fa-file-image text-purple-600"></i> .htaccess <span class="text-gray-500">- Security rules</span></div>
+                        
+                        <div class="ml-4 mt-3"><i class="fas fa-folder text-yellow-600"></i> <strong>assets/</strong></div>
+                        <div class="ml-8"><i class="fas fa-folder text-yellow-600"></i> css/</div>
+                        <div class="ml-12"><i class="fas fa-file-code text-pink-600"></i> style.css <span class="text-gray-500">- Custom styles</span></div>
+                        <div class="ml-8"><i class="fas fa-folder text-yellow-600"></i> js/</div>
+                        <div class="ml-12"><i class="fas fa-file-code text-yellow-600"></i> main.js <span class="text-gray-500">- Frontend interactions</span></div>
+                        
+                        <div class="ml-4 mt-3"><i class="fas fa-folder text-yellow-600"></i> <strong>includes/</strong></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-indigo-600"></i> header.php <span class="text-gray-500">- Common header</span></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-indigo-600"></i> footer.php <span class="text-gray-500">- Common footer</span></div>
+                        <div class="ml-8"><i class="fas fa-file-code text-indigo-600"></i> functions.php <span class="text-gray-500">- Helper functions</span></div>
+                        
+                        <div class="ml-4 mt-3"><strong>Main Pages:</strong></div>
+                        <div class="ml-4"><i class="fas fa-file-code text-red-600"></i> index.php <span class="text-gray-500">- Landing page</span></div>
+                        <div class="ml-4"><i class="fas fa-file-code text-red-600"></i> register.php <span class="text-gray-500">- User registration</span></div>
+                        <div class="ml-4"><i class="fas fa-file-code text-red-600"></i> login.php <span class="text-gray-500">- User login</span></div>
+                        <div class="ml-4"><i class="fas fa-file-code text-red-600"></i> dashboard.php <span class="text-gray-500">- User dashboard</span></div>
+                        <div class="ml-4"><i class="fas fa-file-code text-red-600"></i> profile.php <span class="text-gray-500">- Edit profile</span></div>
+                        <div class="ml-4"><i class="fas fa-file-code text-red-600"></i> admin.php <span class="text-gray-500">- Admin panel</span></div>
+                        <div class="ml-4"><i class="fas fa-file-code text-red-600"></i> logout.php <span class="text-gray-500">- Logout handler</span></div>
+                        
+                        <div class="ml-4 mt-3"><strong>Documentation:</strong></div>
+                        <div class="ml-4"><i class="fas fa-file-database text-purple-600"></i> database.sql <span class="text-gray-500">- Database structure</span></div>
+                        <div class="ml-4"><i class="fas fa-file-alt text-gray-600"></i> README.md <span class="text-gray-500">- Setup instructions</span></div>
+                        <div class="ml-4"><i class="fas fa-file-alt text-gray-600"></i> SETUP_GUIDE.pdf <span class="text-gray-500">- Detailed setup guide</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHP Classes Section -->
+        <section id="classes" class="section-content hidden">
+            <!-- Database Class -->
+            <div class="card-shadow bg-white rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-database text-blue-600 mr-3"></i>
+                    Database Class (classes/Database.php)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>&lt;?php
+/**
+ * Database Connection Class
+ * Handles MySQL database connections using PDO
+ */
+class Database {
+    private $host = 'localhost';
+    private $db_name = 'user_management_system';
+    private $username = 'root';
+    private $password = '';
+    private $conn;
+
+    /**
+     * Constructor - Initialize database connection
+     */
+    public function __construct() {
+        $this->connect();
+    }
+
+    /**
+     * Create database connection
+     * @return PDO connection object
+     */
+    private function connect() {
+        $this->conn = null;
+        try {
+            $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=utf8mb4";
+            $this->conn = new PDO($dsn, $this->username, $this->password);
+            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $this->conn->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        } catch(PDOException $e) {
+            die("Connection failed: " . $e->getMessage());
+        }
+        return $this->conn;
+    }
+
+    /**
+     * Get database connection
+     * @return PDO connection object
+     */
+    public function getConnection() {
+        return $this->conn;
+    }
+
+    /**
+     * Close database connection
+     */
+    public function closeConnection() {
+        $this->conn = null;
+    }
+}
+?&gt;</code></pre>
+                </div>
+            </div>
+
+            <!-- User Class -->
+            <div class="card-shadow bg-white rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-user text-purple-600 mr-3"></i>
+                    User Class (classes/User.php)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>&lt;?php
+require_once 'Database.php';
+
+/**
+ * User Management Class
+ * Handles all user-related operations (CRUD)
+ */
+class User {
+    // Private properties (Encapsulation)
+    private $conn;
+    private $table = 'users';
+    
+    // User properties
+    private $id;
+    private $first_name;
+    private $last_name;
+    private $email;
+    private $password;
+    private $gender;
+    private $address;
+    private $mobile;
+    private $alt_mobile;
+    private $profile_image;
+    private $role;
+
+    /**
+     * Constructor - Initialize database connection
+     * @param Database $database
+     */
+    public function __construct($database = null) {
+        if ($database === null) {
+            $database = new Database();
+        }
+        $this->conn = $database->getConnection();
+    }
+
+    // Getters and Setters (Encapsulation)
+    public function setId($id) { $this->id = $id; }
+    public function getId() { return $this->id; }
+    
+    public function setFirstName($first_name) { $this->first_name = htmlspecialchars(strip_tags($first_name)); }
+    public function getFirstName() { return $this->first_name; }
+    
+    public function setLastName($last_name) { $this->last_name = htmlspecialchars(strip_tags($last_name)); }
+    public function getLastName() { return $this->last_name; }
+    
+    public function setEmail($email) { $this->email = htmlspecialchars(strip_tags($email)); }
+    public function getEmail() { return $this->email; }
+    
+    public function setPassword($password) { $this->password = password_hash($password, PASSWORD_DEFAULT); }
+    
+    public function setGender($gender) { $this->gender = htmlspecialchars(strip_tags($gender)); }
+    public function getGender() { return $this->gender; }
+    
+    public function setAddress($address) { $this->address = htmlspecialchars(strip_tags($address)); }
+    public function getAddress() { return $this->address; }
+    
+    public function setMobile($mobile) { $this->mobile = htmlspecialchars(strip_tags($mobile)); }
+    public function getMobile() { return $this->mobile; }
+    
+    public function setAltMobile($alt_mobile) { $this->alt_mobile = htmlspecialchars(strip_tags($alt_mobile)); }
+    public function getAltMobile() { return $this->alt_mobile; }
+    
+    public function setProfileImage($profile_image) { $this->profile_image = $profile_image; }
+    public function getProfileImage() { return $this->profile_image; }
+    
+    public function setRole($role) { $this->role = $role; }
+    public function getRole() { return $this->role; }
+
+    /**
+     * Create new user (CREATE)
+     * @return bool
+     */
+    public function create() {
+        $query = "INSERT INTO " . $this->table . " 
+                  (first_name, last_name, email, password, gender, address, mobile, alt_mobile, profile_image, role) 
+                  VALUES (:first_name, :last_name, :email, :password, :gender, :address, :mobile, :alt_mobile, :profile_image, :role)";
         
-        <!-- MacBook Section -->
-        <section class="mb-20">
-            <h2 class="text-3xl font-bold text-gray-800 mb-12 text-center">أجهزة MacBook</h2>
-            <div class="grid md:grid-cols-3 gap-8">
-                
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gray-100 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5zm8 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">MacBook Pro M2</h3>
-                        <p class="text-gray-600 mb-4">14‑inch MacBook Pro Apple M2 Pro with 12‑core CPU, 19‑core GPU, 16‑core Neural Engine 16GB</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$1600</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
+        $stmt = $this->conn->prepare($query);
+        
+        // Bind parameters
+        $stmt->bindParam(':first_name', $this->first_name);
+        $stmt->bindParam(':last_name', $this->last_name);
+        $stmt->bindParam(':email', $this->email);
+        $stmt->bindParam(':password', $this->password);
+        $stmt->bindParam(':gender', $this->gender);
+        $stmt->bindParam(':address', $this->address);
+        $stmt->bindParam(':mobile', $this->mobile);
+        $stmt->bindParam(':alt_mobile', $this->alt_mobile);
+        $stmt->bindParam(':profile_image', $this->profile_image);
+        $stmt->bindParam(':role', $this->role);
+        
+        return $stmt->execute();
+    }
 
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gray-100 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5zm8 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">MacBook Air M1</h3>
-                        <p class="text-gray-600 mb-4">Apple M1 chip 8-core CPU with 4 performance cores and 4 efficiency cores 7-core GPU 16-core Neural Engine</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$1550</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
+    /**
+     * Read all users (READ)
+     * @return array
+     */
+    public function readAll() {
+        $query = "SELECT * FROM " . $this->table . " ORDER BY created_at DESC";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gray-100 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5zm8 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">MacBook Pro M2</h3>
-                        <p class="text-gray-600 mb-4">Apple M2 Pro with 12‑core CPU, 19‑core GPU, 16‑core Neural Engine 16-Inch</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$3060</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
+    /**
+     * Read single user by ID (READ)
+     * @param int $id
+     * @return array|false
+     */
+    public function readOne($id) {
+        $query = "SELECT * FROM " . $this->table . " WHERE id = :id LIMIT 1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id', $id);
+        $stmt->execute();
+        return $stmt->fetch();
+    }
+
+    /**
+     * Update user (UPDATE)
+     * @return bool
+     */
+    public function update() {
+        $query = "UPDATE " . $this->table . " 
+                  SET first_name = :first_name, last_name = :last_name, email = :email, 
+                      gender = :gender, address = :address, mobile = :mobile, 
+                      alt_mobile = :alt_mobile, profile_image = :profile_image 
+                  WHERE id = :id";
+        
+        $stmt = $this->conn->prepare($query);
+        
+        // Bind parameters
+        $stmt->bindParam(':id', $this->id);
+        $stmt->bindParam(':first_name', $this->first_name);
+        $stmt->bindParam(':last_name', $this->last_name);
+        $stmt->bindParam(':email', $this->email);
+        $stmt->bindParam(':gender', $this->gender);
+        $stmt->bindParam(':address', $this->address);
+        $stmt->bindParam(':mobile', $this->mobile);
+        $stmt->bindParam(':alt_mobile', $this->alt_mobile);
+        $stmt->bindParam(':profile_image', $this->profile_image);
+        
+        return $stmt->execute();
+    }
+
+    /**
+     * Delete user (DELETE)
+     * @param int $id
+     * @return bool
+     */
+    public function delete($id) {
+        // First get user data to delete profile image
+        $user_data = $this->readOne($id);
+        
+        $query = "DELETE FROM " . $this->table . " WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':id', $id);
+        
+        if ($stmt->execute()) {
+            // Delete profile image file if exists
+            if ($user_data && $user_data['profile_image'] && file_exists("uploads/profiles/" . $user_data['profile_image'])) {
+                unlink("uploads/profiles/" . $user_data['profile_image']);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Authenticate user login
+     * @param string $email
+     * @param string $password
+     * @return array|false
+     */
+    public function authenticate($email, $password) {
+        $query = "SELECT * FROM " . $this->table . " WHERE email = :email LIMIT 1";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':email', $email);
+        $stmt->execute();
+        
+        $user = $stmt->fetch();
+        
+        if ($user && password_verify($password, $user['password'])) {
+            return $user;
+        }
+        return false;
+    }
+
+    /**
+     * Check if email already exists
+     * @param string $email
+     * @param int $exclude_id
+     * @return bool
+     */
+    public function emailExists($email, $exclude_id = null) {
+        $query = "SELECT id FROM " . $this->table . " WHERE email = :email";
+        if ($exclude_id) {
+            $query .= " AND id != :exclude_id";
+        }
+        
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':email', $email);
+        if ($exclude_id) {
+            $stmt->bindParam(':exclude_id', $exclude_id);
+        }
+        
+        $stmt->execute();
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Handle file upload
+     * @param array $file
+     * @return string|false
+     */
+    public function uploadProfileImage($file) {
+        $target_dir = "uploads/profiles/";
+        $allowed_types = ['image/jpeg', 'image/jpg'];
+        $max_size = 2 * 1024 * 1024; // 2MB
+        
+        // Check if file was uploaded
+        if (!isset($file['tmp_name']) || empty($file['tmp_name'])) {
+            return false;
+        }
+        
+        // Validate file type
+        if (!in_array($file['type'], $allowed_types)) {
+            throw new Exception("Only JPG files are allowed.");
+        }
+        
+        // Validate file size
+        if ($file['size'] > $max_size) {
+            throw new Exception("File size must be less than 2MB.");
+        }
+        
+        // Generate unique filename
+        $file_extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $filename = uniqid() . '_' . time() . '.' . $file_extension;
+        $target_file = $target_dir . $filename;
+        
+        // Create directory if it doesn't exist
+        if (!file_exists($target_dir)) {
+            mkdir($target_dir, 0777, true);
+        }
+        
+        // Move uploaded file
+        if (move_uploaded_file($file['tmp_name'], $target_file)) {
+            return $filename;
+        }
+        
+        return false;
+    }
+}
+?&gt;</code></pre>
+                </div>
+            </div>
+
+            <!-- Auth Class -->
+            <div class="card-shadow bg-white rounded-xl p-6">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-shield-alt text-green-600 mr-3"></i>
+                    Auth Class (classes/Auth.php)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>&lt;?php
+/**
+ * Authentication Class
+ * Handles user sessions and authentication
+ */
+class Auth {
+    
+    /**
+     * Start session if not already started
+     */
+    public static function startSession() {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+    }
+    
+    /**
+     * Login user
+     * @param array $user_data
+     */
+    public static function login($user_data) {
+        self::startSession();
+        $_SESSION['user_id'] = $user_data['id'];
+        $_SESSION['user_email'] = $user_data['email'];
+        $_SESSION['user_name'] = $user_data['first_name'] . ' ' . $user_data['last_name'];
+        $_SESSION['user_role'] = $user_data['role'];
+        $_SESSION['logged_in'] = true;
+    }
+    
+    /**
+     * Logout user
+     */
+    public static function logout() {
+        self::startSession();
+        session_unset();
+        session_destroy();
+    }
+    
+    /**
+     * Check if user is logged in
+     * @return bool
+     */
+    public static function isLoggedIn() {
+        self::startSession();
+        return isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+    }
+    
+    /**
+     * Check if user is admin
+     * @return bool
+     */
+    public static function isAdmin() {
+        self::startSession();
+        return self::isLoggedIn() && $_SESSION['user_role'] === 'admin';
+    }
+    
+    /**
+     * Get current user ID
+     * @return int|null
+     */
+    public static function getCurrentUserId() {
+        self::startSession();
+        return isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
+    }
+    
+    /**
+     * Get current user data
+     * @return array
+     */
+    public static function getCurrentUser() {
+        self::startSession();
+        return [
+            'id' => $_SESSION['user_id'] ?? null,
+            'email' => $_SESSION['user_email'] ?? null,
+            'name' => $_SESSION['user_name'] ?? null,
+            'role' => $_SESSION['user_role'] ?? null
+        ];
+    }
+    
+    /**
+     * Require login (redirect if not logged in)
+     * @param string $redirect_to
+     */
+    public static function requireLogin($redirect_to = 'login.php') {
+        if (!self::isLoggedIn()) {
+            header("Location: $redirect_to");
+            exit();
+        }
+    }
+    
+    /**
+     * Require admin access
+     * @param string $redirect_to
+     */
+    public static function requireAdmin($redirect_to = 'dashboard.php') {
+        self::requireLogin();
+        if (!self::isAdmin()) {
+            header("Location: $redirect_to");
+            exit();
+        }
+    }
+    
+    /**
+     * Generate CSRF token
+     * @return string
+     */
+    public static function generateCSRFToken() {
+        self::startSession();
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['csrf_token'];
+    }
+    
+    /**
+     * Verify CSRF token
+     * @param string $token
+     * @return bool
+     */
+    public static function verifyCSRFToken($token) {
+        self::startSession();
+        return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+    }
+}
+?&gt;</code></pre>
                 </div>
             </div>
         </section>
 
-        <!-- MSI Section -->
-        <section class="mb-20">
-            <h2 class="text-3xl font-bold text-gray-800 mb-12 text-center">أجهزة MSI</h2>
-            <div class="grid md:grid-cols-3 gap-8">
-                
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5zm8 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">MSI Katana 15</h3>
-                        <p class="text-gray-600 mb-4">INTEL® CORE™ i7-13620H PROCESSOR The 13th Gen. Intel® Core™ i7 processor is here.</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$1650</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
+        <!-- Database Section -->
+        <section id="database" class="section-content hidden">
+            <div class="card-shadow bg-white rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-database text-blue-600 mr-3"></i>
+                    Database Schema (database.sql)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>-- User Management System Database
+-- Create database
+CREATE DATABASE IF NOT EXISTS user_management_system;
+USE user_management_system;
 
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5zm8 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">MSI Pulse GL66</h3>
-                        <p class="text-gray-600 mb-4">MSI Pulse GL66 12UCK / I7 12650H – RTX3050 Intel Core i7-12650H (up to 4.7 GHz, 24 MB cache, 10 cores)</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$1280</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
+-- Users table
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    gender ENUM('Male', 'Female') NOT NULL,
+    address TEXT NOT NULL,
+    mobile VARCHAR(15) NOT NULL,
+    alt_mobile VARCHAR(15) NULL,
+    profile_image VARCHAR(255) NULL,
+    role ENUM('user', 'admin') DEFAULT 'user',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    INDEX idx_email (email),
+    INDEX idx_role (role),
+    INDEX idx_created_at (created_at)
+);
 
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 18c1.1 0 1.99-.9 1.99-2L22 5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2H0c0 1.1.9 2 2 2h20c1.1 0 2-.9 2-2h-4zM4 5h16v11H4V5zm8 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">MSI Cyborg 15</h3>
-                        <p class="text-gray-600 mb-4">Intel Core i7-13700H (up to 5.0 GHz, 24 MB cache, 14 cores) RAM 8GB DDR5 SDRAM 15.6″ Full HD</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$1280</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
+-- Insert default admin user
+-- Password: admin123
+INSERT INTO users (
+    first_name, 
+    last_name, 
+    email, 
+    password, 
+    gender, 
+    address, 
+    mobile, 
+    role
+) VALUES (
+    'Admin',
+    'User',
+    'admin@example.com',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    'Male',
+    'Admin Address, City, State',
+    '1234567890',
+    'admin'
+);
+
+-- Insert sample regular user
+-- Password: user123
+INSERT INTO users (
+    first_name, 
+    last_name, 
+    email, 
+    password, 
+    gender, 
+    address, 
+    mobile, 
+    alt_mobile,
+    role
+) VALUES (
+    'John',
+    'Doe',
+    'john@example.com',
+    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+    'Male',
+    '123 Main Street, City, State 12345',
+    '9876543210',
+    '5555555555',
+    'user'
+);</code></pre>
+                </div>
+            </div>
+
+            <!-- Database Configuration -->
+            <div class="card-shadow bg-white rounded-xl p-6">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-cog text-green-600 mr-3"></i>
+                    Database Configuration (config/database.php)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>&lt;?php
+/**
+ * Database Configuration
+ * Modify these settings according to your environment
+ */
+
+// Database configuration constants
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'user_management_system');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_CHARSET', 'utf8mb4');
+
+// Application constants
+define('UPLOAD_PATH', 'uploads/profiles/');
+define('MAX_FILE_SIZE', 2 * 1024 * 1024); // 2MB
+define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/jpg']);
+
+// Security constants
+define('HASH_ALGO', PASSWORD_DEFAULT);
+define('SESSION_LIFETIME', 3600); // 1 hour
+
+// Application settings
+define('APP_NAME', 'User Management System');
+define('APP_VERSION', '1.0.0');
+define('ADMIN_EMAIL', 'admin@example.com');
+
+// Error reporting (set to 0 in production)
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Timezone
+date_default_timezone_set('UTC');
+?&gt;</code></pre>
                 </div>
             </div>
         </section>
 
-        <!-- Projector Section -->
-        <section class="mb-20">
-            <h2 class="text-3xl font-bold text-gray-800 mb-12 text-center">أجهزة العرض</h2>
-            <div class="grid md:grid-cols-3 gap-8">
-                
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h4v-2H4V8h16v10h-4v2h4c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm-8 6l-6 4.5V9.5L12 10z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">Projector Epson EB-X49</h3>
-                        <p class="text-gray-600 mb-4">بروجيكتور ابسون بمواصفات عالية ودقة ممتازة للعروض التقديمية</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$522</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
+        <!-- Frontend Pages Section -->
+        <section id="pages" class="section-content hidden">
+            <!-- Registration Page -->
+            <div class="card-shadow bg-white rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-user-plus text-blue-600 mr-3"></i>
+                    Registration Page (register.php)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>&lt;?php
+require_once 'classes/User.php';
+require_once 'classes/Auth.php';
 
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h4v-2H4V8h16v10h-4v2h4c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm-8 6l-6 4.5V9.5L12 10z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">Projector Epson CO-W01</h3>
-                        <p class="text-gray-600 mb-4">بروجيكتور ابسون بمواصفات ممتازة وتقنية متطورة</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$420</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
+// Redirect if already logged in
+if (Auth::isLoggedIn()) {
+    header('Location: dashboard.php');
+    exit();
+}
 
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h4v-2H4V8h16v10h-4v2h4c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm-8 6l-6 4.5V9.5L12 10z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">Epson EB-695Wi Projector</h3>
-                        <p class="text-gray-600 mb-4">بروجيكتور ابسون بمواصفات عالية وتقنية تفاعلية</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$1450</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
-                        </div>
-                    </div>
+$error = '';
+$success = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        // Validate CSRF token
+        if (!Auth::verifyCSRFToken($_POST['csrf_token'] ?? '')) {
+            throw new Exception('Invalid request.');
+        }
+        
+        // Validate required fields
+        $required_fields = ['first_name', 'last_name', 'email', 'password', 'gender', 'address', 'mobile'];
+        foreach ($required_fields as $field) {
+            if (empty($_POST[$field])) {
+                throw new Exception('All required fields must be filled.');
+            }
+        }
+        
+        // Validate email format
+        if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) {
+            throw new Exception('Invalid email format.');
+        }
+        
+        // Validate password strength
+        if (strlen($_POST['password']) < 6) {
+            throw new Exception('Password must be at least 6 characters long.');
+        }
+        
+        // Create user object
+        $user = new User();
+        
+        // Check if email already exists
+        if ($user->emailExists($_POST['email'])) {
+            throw new Exception('Email already exists.');
+        }
+        
+        // Set user properties
+        $user->setFirstName($_POST['first_name']);
+        $user->setLastName($_POST['last_name']);
+        $user->setEmail($_POST['email']);
+        $user->setPassword($_POST['password']);
+        $user->setGender($_POST['gender']);
+        $user->setAddress($_POST['address']);
+        $user->setMobile($_POST['mobile']);
+        $user->setAltMobile($_POST['alt_mobile'] ?? '');
+        $user->setRole('user');
+        
+        // Handle profile image upload
+        if (isset($_FILES['profile_image']) && $_FILES['profile_image']['error'] === UPLOAD_ERR_OK) {
+            $filename = $user->uploadProfileImage($_FILES['profile_image']);
+            if ($filename) {
+                $user->setProfileImage($filename);
+            }
+        }
+        
+        // Create user
+        if ($user->create()) {
+            $success = 'Registration successful! You can now login.';
+        } else {
+            throw new Exception('Registration failed. Please try again.');
+        }
+        
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
+?&gt;
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Register - User Management System&lt;/title&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+    &lt;link href="assets/css/style.css" rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body class="bg-light"&gt;
+    &lt;div class="container mt-5"&gt;
+        &lt;div class="row justify-content-center"&gt;
+            &lt;div class="col-md-8"&gt;
+                &lt;div class="card shadow"&gt;
+                    &lt;div class="card-header bg-primary text-white"&gt;
+                        &lt;h4 class="mb-0"&gt;&lt;i class="fas fa-user-plus me-2"&gt;&lt;/i&gt;Create Account&lt;/h4&gt;
+                    &lt;/div&gt;
+                    &lt;div class="card-body"&gt;
+                        &lt;?php if ($error): ?&gt;
+                            &lt;div class="alert alert-danger"&gt;&lt;?= htmlspecialchars($error) ?&gt;&lt;/div&gt;
+                        &lt;?php endif; ?&gt;
+                        
+                        &lt;?php if ($success): ?&gt;
+                            &lt;div class="alert alert-success"&gt;&lt;?= htmlspecialchars($success) ?&gt;&lt;/div&gt;
+                        &lt;?php endif; ?&gt;
+                        
+                        &lt;form method="POST" enctype="multipart/form-data"&gt;
+                            &lt;input type="hidden" name="csrf_token" value="&lt;?= Auth::generateCSRFToken() ?&gt;"&gt;
+                            
+                            &lt;div class="row"&gt;
+                                &lt;div class="col-md-6 mb-3"&gt;
+                                    &lt;label for="first_name" class="form-label"&gt;First Name *&lt;/label&gt;
+                                    &lt;input type="text" class="form-control" id="first_name" name="first_name" 
+                                           value="&lt;?= htmlspecialchars($_POST['first_name'] ?? '') ?&gt;" required&gt;
+                                &lt;/div&gt;
+                                &lt;div class="col-md-6 mb-3"&gt;
+                                    &lt;label for="last_name" class="form-label"&gt;Last Name *&lt;/label&gt;
+                                    &lt;input type="text" class="form-control" id="last_name" name="last_name" 
+                                           value="&lt;?= htmlspecialchars($_POST['last_name'] ?? '') ?&gt;" required&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="row"&gt;
+                                &lt;div class="col-md-6 mb-3"&gt;
+                                    &lt;label for="email" class="form-label"&gt;Email *&lt;/label&gt;
+                                    &lt;input type="email" class="form-control" id="email" name="email" 
+                                           value="&lt;?= htmlspecialchars($_POST['email'] ?? '') ?&gt;" required&gt;
+                                &lt;/div&gt;
+                                &lt;div class="col-md-6 mb-3"&gt;
+                                    &lt;label for="password" class="form-label"&gt;Password *&lt;/label&gt;
+                                    &lt;input type="password" class="form-control" id="password" name="password" required&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="row"&gt;
+                                &lt;div class="col-md-6 mb-3"&gt;
+                                    &lt;label for="gender" class="form-label"&gt;Gender *&lt;/label&gt;
+                                    &lt;select class="form-control" id="gender" name="gender" required&gt;
+                                        &lt;option value=""&gt;Select Gender&lt;/option&gt;
+                                        &lt;option value="Male" &lt;?= ($_POST['gender'] ?? '') === 'Male' ? 'selected' : '' ?&gt;&gt;Male&lt;/option&gt;
+                                        &lt;option value="Female" &lt;?= ($_POST['gender'] ?? '') === 'Female' ? 'selected' : '' ?&gt;&gt;Female&lt;/option&gt;
+                                    &lt;/select&gt;
+                                &lt;/div&gt;
+                                &lt;div class="col-md-6 mb-3"&gt;
+                                    &lt;label for="mobile" class="form-label"&gt;Mobile *&lt;/label&gt;
+                                    &lt;input type="tel" class="form-control" id="mobile" name="mobile" 
+                                           value="&lt;?= htmlspecialchars($_POST['mobile'] ?? '') ?&gt;" required&gt;
+                                &lt;/div&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="mb-3"&gt;
+                                &lt;label for="address" class="form-label"&gt;Address *&lt;/label&gt;
+                                &lt;textarea class="form-control" id="address" name="address" rows="3" required&gt;&lt;?= htmlspecialchars($_POST['address'] ?? '') ?&gt;&lt;/textarea&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="mb-3"&gt;
+                                &lt;label for="alt_mobile" class="form-label"&gt;Alternative Mobile&lt;/label&gt;
+                                &lt;input type="tel" class="form-control" id="alt_mobile" name="alt_mobile" 
+                                       value="&lt;?= htmlspecialchars($_POST['alt_mobile'] ?? '') ?&gt;"&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="mb-3"&gt;
+                                &lt;label for="profile_image" class="form-label"&gt;Profile Image (JPG only)&lt;/label&gt;
+                                &lt;input type="file" class="form-control" id="profile_image" name="profile_image" accept=".jpg,.jpeg"&gt;
+                                &lt;div class="form-text"&gt;Maximum file size: 2MB&lt;/div&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="d-grid gap-2"&gt;
+                                &lt;button type="submit" class="btn btn-primary btn-lg"&gt;
+                                    &lt;i class="fas fa-user-plus me-2"&gt;&lt;/i&gt;Create Account
+                                &lt;/button&gt;
+                            &lt;/div&gt;
+                        &lt;/form&gt;
+                        
+                        &lt;div class="text-center mt-3"&gt;
+                            &lt;p&gt;Already have an account? &lt;a href="login.php"&gt;Login here&lt;/a&gt;&lt;/p&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+    &lt;script src="assets/js/main.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </div>
+            </div>
+
+            <!-- Login Page -->
+            <div class="card-shadow bg-white rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-sign-in-alt text-green-600 mr-3"></i>
+                    Login Page (login.php)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>&lt;?php
+require_once 'classes/User.php';
+require_once 'classes/Auth.php';
+
+// Redirect if already logged in
+if (Auth::isLoggedIn()) {
+    header('Location: dashboard.php');
+    exit();
+}
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        // Validate CSRF token
+        if (!Auth::verifyCSRFToken($_POST['csrf_token'] ?? '')) {
+            throw new Exception('Invalid request.');
+        }
+        
+        $email = $_POST['email'] ?? '';
+        $password = $_POST['password'] ?? '';
+        
+        if (empty($email) || empty($password)) {
+            throw new Exception('Email and password are required.');
+        }
+        
+        // Authenticate user
+        $user = new User();
+        $user_data = $user->authenticate($email, $password);
+        
+        if ($user_data) {
+            // Login successful
+            Auth::login($user_data);
+            
+            // Redirect based on role
+            if ($user_data['role'] === 'admin') {
+                header('Location: admin.php');
+            } else {
+                header('Location: dashboard.php');
+            }
+            exit();
+        } else {
+            throw new Exception('Invalid email or password.');
+        }
+        
+    } catch (Exception $e) {
+        $error = $e->getMessage();
+    }
+}
+?&gt;
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Login - User Management System&lt;/title&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+    &lt;link href="assets/css/style.css" rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body class="bg-light"&gt;
+    &lt;div class="container mt-5"&gt;
+        &lt;div class="row justify-content-center"&gt;
+            &lt;div class="col-md-6"&gt;
+                &lt;div class="card shadow"&gt;
+                    &lt;div class="card-header bg-success text-white"&gt;
+                        &lt;h4 class="mb-0"&gt;&lt;i class="fas fa-sign-in-alt me-2"&gt;&lt;/i&gt;Login&lt;/h4&gt;
+                    &lt;/div&gt;
+                    &lt;div class="card-body"&gt;
+                        &lt;?php if ($error): ?&gt;
+                            &lt;div class="alert alert-danger"&gt;&lt;?= htmlspecialchars($error) ?&gt;&lt;/div&gt;
+                        &lt;?php endif; ?&gt;
+                        
+                        &lt;form method="POST"&gt;
+                            &lt;input type="hidden" name="csrf_token" value="&lt;?= Auth::generateCSRFToken() ?&gt;"&gt;
+                            
+                            &lt;div class="mb-3"&gt;
+                                &lt;label for="email" class="form-label"&gt;Email Address&lt;/label&gt;
+                                &lt;input type="email" class="form-control" id="email" name="email" 
+                                       value="&lt;?= htmlspecialchars($_POST['email'] ?? '') ?&gt;" required&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="mb-3"&gt;
+                                &lt;label for="password" class="form-label"&gt;Password&lt;/label&gt;
+                                &lt;input type="password" class="form-control" id="password" name="password" required&gt;
+                            &lt;/div&gt;
+                            
+                            &lt;div class="d-grid gap-2"&gt;
+                                &lt;button type="submit" class="btn btn-success btn-lg"&gt;
+                                    &lt;i class="fas fa-sign-in-alt me-2"&gt;&lt;/i&gt;Login
+                                &lt;/button&gt;
+                            &lt;/div&gt;
+                        &lt;/form&gt;
+                        
+                        &lt;div class="text-center mt-3"&gt;
+                            &lt;p&gt;Don't have an account? &lt;a href="register.php"&gt;Register here&lt;/a&gt;&lt;/p&gt;
+                        &lt;/div&gt;
+                        
+                        &lt;hr&gt;
+                        &lt;div class="text-center"&gt;
+                            &lt;small class="text-muted"&gt;
+                                &lt;strong&gt;Demo Accounts:&lt;/strong&gt;&lt;br&gt;
+                                Admin: admin@example.com / admin123&lt;br&gt;
+                                User: john@example.com / user123
+                            &lt;/small&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    
+    &lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div class="card-shadow bg-white rounded-xl p-6">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-tachometer-alt text-purple-600 mr-3"></i>
+                    User Dashboard (dashboard.php)
+                </h3>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code>&lt;?php
+require_once 'classes/User.php';
+require_once 'classes/Auth.php';
+
+// Require login
+Auth::requireLogin();
+
+// Get current user data
+$current_user = Auth::getCurrentUser();
+$user = new User();
+$user_data = $user->readOne($current_user['id']);
+
+if (!$user_data) {
+    Auth::logout();
+    header('Location: login.php');
+    exit();
+}
+?&gt;
+
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Dashboard - User Management System&lt;/title&gt;
+    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"&gt;
+    &lt;link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"&gt;
+    &lt;link href="assets/css/style.css" rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;nav class="navbar navbar-expand-lg navbar-dark bg-primary"&gt;
+        &lt;div class="container"&gt;
+            &lt;a class="navbar-brand" href="#"&gt;
+                &lt;i class="fas fa-users me-2"&gt;&lt;/i&gt;User Management System
+            &lt;/a&gt;
+            &lt;div class="navbar-nav ms-auto"&gt;
+                &lt;div class="nav-item dropdown"&gt;
+                    &lt;a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"&gt;
+                        &lt;i class="fas fa-user me-1"&gt;&lt;/i&gt;&lt;?= htmlspecialchars($current_user['name']) ?&gt;
+                    &lt;/a&gt;
+                    &lt;ul class="dropdown-menu"&gt;
+                        &lt;li&gt;&lt;a class="dropdown-item" href="profile.php"&gt;&lt;i class="fas fa-edit me-2"&gt;&lt;/i&gt;Edit Profile&lt;/a&gt;&lt;/li&gt;
+                        &lt;?php if (Auth::isAdmin()): ?&gt;
+                            &lt;li&gt;&lt;a class="dropdown-item" href="admin.php"&gt;&lt;i class="fas fa-user-shield me-2"&gt;&lt;/i&gt;Admin Panel&lt;/a&gt;&lt;/li&gt;
+                        &lt;?php endif; ?&gt;
+                        &lt;li&gt;&lt;hr class="dropdown-divider"&gt;&lt;/li&gt;
+                        &lt;li&gt;&lt;a class="dropdown-item" href="logout.php"&gt;&lt;i class="fas fa-sign-out-alt me-2"&gt;&lt;/i&gt;Logout&lt;/a&gt;&lt;/li&gt;
+                    &lt;/ul&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/nav&gt;
+
+    &lt;div class="container mt-4"&gt;
+        &lt;div class="row"&gt;
+            &lt;div class="col-md-4"&gt;
+                &lt;div class="card"&gt;
+                    &lt;div class="card-body text-center"&gt;
+                        &lt;?php if ($user_data['profile_image']): ?&gt;
+                            &lt;img src="uploads/profiles/&lt;?= htmlspecialchars($user_data['profile_image']) ?&gt;" 
+                                 class="rounded-circle mb-3" width="150" height="150" style="object-fit: cover;"&gt;
+                        &lt;?php else: ?&gt;
+                            &lt;div class="bg-secondary rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" 
+                                 style="width: 150px; height: 150px;"&gt;
+                                &lt;i class="fas fa-user text-white fa-4x"&gt;&lt;/i&gt;
+                            &lt;/div&gt;
+                        &lt;?php endif; ?&gt;
+                        
+                        &lt;h4&gt;&lt;?= htmlspecialchars($user_data['first_name'] . ' ' . $user_data['last_name']) ?&gt;&lt;/h4&gt;
+                        &lt;p class="text-muted"&gt;&lt;?= htmlspecialchars($user_data['email']) ?&gt;&lt;/p&gt;
+                        &lt;span class="badge bg-&lt;?= $user_data['role'] === 'admin' ? 'danger' : 'primary' ?&gt;"&gt;
+                            &lt;?= ucfirst($user_data['role']) ?&gt;
+                        &lt;/span&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+            
+            &lt;div class="col-md-8"&gt;
+                &lt;div class="card"&gt;
+                    &lt;div class="card-header d-flex justify-content-between align-items-center"&gt;
+                        &lt;h5 class="mb-0"&gt;&lt;i class="fas fa-user me-2"&gt;&lt;/i&gt;Profile Information&lt;/h5&gt;
+                        &lt;a href="profile.php" class="btn btn-primary btn-sm"&gt;
+                            &lt;i class="fas fa-edit me-1"&gt;&lt;/i&gt;Edit Profile
+                        &lt;/a&gt;
+                    &lt;/div&gt;
+                    &lt;div class="card-body"&gt;
+                        &lt;div class="row"&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;First Name:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= htmlspecialchars($user_data['first_name']) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;Last Name:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= htmlspecialchars($user_data['last_name']) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;Email:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= htmlspecialchars($user_data['email']) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;Gender:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= htmlspecialchars($user_data['gender']) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;Mobile:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= htmlspecialchars($user_data['mobile']) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;Alternative Mobile:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= htmlspecialchars($user_data['alt_mobile'] ?: 'Not provided') ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-12 mb-3"&gt;
+                                &lt;strong&gt;Address:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= htmlspecialchars($user_data['address']) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;Member Since:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= date('F j, Y', strtotime($user_data['created_at'])) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                            &lt;div class="col-md-6 mb-3"&gt;
+                                &lt;strong&gt;Last Updated:&lt;/strong&gt;
+                                &lt;p&gt;&lt;?= date('F j, Y', strtotime($user_data['updated_at'])) ?&gt;&lt;/p&gt;
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
                 </div>
             </div>
         </section>
 
-        <!-- Gaming Accessories Section -->
-        <section class="mb-20">
-            <h2 class="text-3xl font-bold text-gray-800 mb-12 text-center">إكسسوارات الألعاب</h2>
-            <div class="grid md:grid-cols-4 gap-6">
-                
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M21,6H3A1,1 0 0,0 2,7V17A1,1 0 0,0 3,18H21A1,1 0 0,0 22,17V7A1,1 0 0,0 21,6M20,16H4V8H20V16Z"/>
-                        </svg>
+        <!-- Setup Guide Section -->
+        <section id="setup" class="section-content hidden">
+            <div class="card-shadow bg-white rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-rocket text-green-600 mr-3"></i>
+                    Quick Setup Guide
+                </h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+                    <div>
+                        <h4 class="text-lg sm:text-xl font-bold text-gray-800 mb-4">Prerequisites</h4>
+                        <ul class="space-y-2 text-gray-700">
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>PHP 8.0 or higher</li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>MySQL 5.7 or higher</li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Apache/Nginx web server</li>
+                            <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>XAMPP/Laragon (recommended)</li>
+                        </ul>
                     </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">Gaming Keyboard RGB</h3>
-                        <p class="text-gray-600 text-sm mb-3">كيبورد ألعاب بإضاءة RGB متعددة الألوان</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$89</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M13,1.07V9H21C21,4.59 17.41,1 13,1.07M11,1.07C6.59,1 3,4.59 3,9H11V1.07M21,11H13V18.93C17.41,19 21,15.41 21,11M11,11H3C3,15.41 6.59,19 11,18.93V11Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">Gaming Mouse Pro</h3>
-                        <p class="text-gray-600 text-sm mb-3">ماوس ألعاب احترافي بدقة عالية</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$65</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12,1C7,1 3,5 3,10V17A3,3 0 0,0 6,20H9V12H5V10A7,7 0 0,1 12,3A7,7 0 0,1 19,10V12H15V20H18A3,3 0 0,0 21,17V10C21,5 17,1 12,1Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">Gaming Headset</h3>
-                        <p class="text-gray-600 text-sm mb-3">سماعة ألعاب بجودة صوت عالية</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$120</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">Gaming Chair</h3>
-                        <p class="text-gray-600 text-sm mb-3">كرسي ألعاب مريح وقابل للتعديل</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$299</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
+                    <div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-4">Installation Steps</h4>
+                        <ol class="space-y-2 text-gray-700">
+                            <li><strong>1.</strong> Extract project files to web directory</li>
+                            <li><strong>2.</strong> Import database.sql to MySQL</li>
+                            <li><strong>3.</strong> Configure database settings</li>
+                            <li><strong>4.</strong> Set folder permissions</li>
+                            <li><strong>5.</strong> Access via web browser</li>
+                        </ol>
                     </div>
                 </div>
             </div>
-        </section>
 
-        <!-- Monitors Section -->
-        <section class="mb-20">
-            <h2 class="text-3xl font-bold text-gray-800 mb-12 text-center">شاشات العرض</h2>
-            <div class="grid md:grid-cols-3 gap-8">
-                
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">Samsung 27" 4K Monitor</h3>
-                        <p class="text-gray-600 mb-4">شاشة سامسونج 27 بوصة بدقة 4K وتقنية HDR للألوان الحية</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$399</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+                <div class="card-shadow bg-white rounded-xl p-4 sm:p-6 hover-scale">
+                    <div class="text-center mb-4">
+                        <div class="bg-blue-100 p-4 rounded-full w-16 h-16 mx-auto flex items-center justify-center pulse-animation">
+                            <i class="fas fa-download text-blue-600 text-2xl"></i>
                         </div>
                     </div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Step 1: Download</h4>
+                    <p class="text-gray-600 text-sm">Extract the project files to your web server directory (htdocs for XAMPP)</p>
                 </div>
-
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">LG UltraWide 34"</h3>
-                        <p class="text-gray-600 mb-4">شاشة LG عريضة 34 بوصة مثالية للألعاب والعمل المتعدد</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$599</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
+                <div class="card-shadow bg-white rounded-xl p-6 hover-scale">
+                    <div class="text-center mb-4">
+                        <div class="bg-green-100 p-4 rounded-full w-16 h-16 mx-auto flex items-center justify-center pulse-animation">
+                            <i class="fas fa-database text-green-600 text-2xl"></i>
                         </div>
                     </div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Step 2: Database</h4>
+                    <p class="text-gray-600 text-sm">Import the database.sql file using phpMyAdmin or MySQL command line</p>
                 </div>
-
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-64 bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center">
-                        <svg class="w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-6">
-                        <h3 class="text-xl font-bold text-gray-800 mb-3">ASUS Gaming Monitor 24"</h3>
-                        <p class="text-gray-600 mb-4">شاشة ألعاب ASUS 24 بوصة بمعدل تحديث 144Hz</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag">$299</span>
-                            <button class="btn-primary text-white px-6 py-2 rounded-lg font-medium">اقرأ المزيد</button>
+                <div class="card-shadow bg-white rounded-xl p-6 hover-scale">
+                    <div class="text-center mb-4">
+                        <div class="bg-purple-100 p-4 rounded-full w-16 h-16 mx-auto flex items-center justify-center pulse-animation">
+                            <i class="fas fa-play text-purple-600 text-2xl"></i>
                         </div>
                     </div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Step 3: Launch</h4>
+                    <p class="text-gray-600 text-sm">Access the application via your web browser and start using the system</p>
                 </div>
             </div>
-        </section>
 
-        <!-- Storage & Memory Section -->
-        <section class="mb-20">
-            <h2 class="text-3xl font-bold text-gray-800 mb-12 text-center">التخزين والذاكرة</h2>
-            <div class="grid md:grid-cols-4 gap-6">
-                
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M5,2H19A1,1 0 0,1 20,3V6A1,1 0 0,1 19,7H5A1,1 0 0,1 4,6V3A1,1 0 0,1 5,2M5,8H19A1,1 0 0,1 20,9V12A1,1 0 0,1 19,13H5A1,1 0 0,1 4,12V9A1,1 0 0,1 5,8M5,14H19A1,1 0 0,1 20,15V18A1,1 0 0,1 19,19H5A1,1 0 0,1 4,18V15A1,1 0 0,1 5,14M5,20H19A1,1 0 0,1 20,21V22A1,1 0 0,1 19,23H5A1,1 0 0,1 4,22V21A1,1 0 0,1 5,20Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">SSD 1TB Samsung</h3>
-                        <p class="text-gray-600 text-sm mb-3">قرص تخزين SSD سريع 1 تيرابايت</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$129</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
-                    </div>
+            <!-- Detailed Instructions -->
+            <div class="card-shadow bg-white rounded-xl p-6">
+                <h4 class="text-xl font-bold text-gray-800 mb-4">Detailed Setup Instructions</h4>
+                <div class="code-block p-2 sm:p-3 lg:p-4 text-xs sm:text-sm text-green-400 overflow-x-auto">
+                    <pre><code># 1. Extract Project Files
+# Extract user-management-system.zip to your web server directory
+# For XAMPP: C:\xampp\htdocs\user-management-system\
+# For WAMP: C:\wamp64\www\user-management-system\
+
+# 2. Create Database
+# Open phpMyAdmin (http://localhost/phpmyadmin)
+# Create new database: user_management_system
+# Import the database.sql file
+
+# 3. Configure Database Connection
+# Edit config/database.php if needed:
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'user_management_system');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+
+# 4. Set Folder Permissions (Linux/Mac)
+chmod 755 uploads/
+chmod 755 uploads/profiles/
+
+# 5. Access Application
+# Open web browser and navigate to:
+# http://localhost/user-management-system/
+
+# Default Login Credentials:
+# Admin: admin@example.com / admin123
+# User: john@example.com / user123</code></pre>
                 </div>
+            </div>
 
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M17,17H7V7H17M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5A2,2 0 0,0 21,3Z"/>
-                        </svg>
+            <!-- Project Features -->
+            <div class="card-shadow bg-white rounded-xl p-6 mt-8">
+                <h4 class="text-xl font-bold text-gray-800 mb-4">Project Deliverables</h4>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h5 class="font-bold text-gray-800 mb-3">📁 Files Included</h5>
+                        <ul class="space-y-1 text-gray-700 text-sm">
+                            <li>✅ Complete PHP source code</li>
+                            <li>✅ Database SQL file</li>
+                            <li>✅ Setup documentation</li>
+                            <li>✅ User manual</li>
+                            <li>✅ Clean, commented code</li>
+                        </ul>
                     </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">RAM 32GB DDR5</h3>
-                        <p class="text-gray-600 text-sm mb-3">ذاكرة عشوائية 32 جيجابايت DDR5</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$199</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M12,4A6,6 0 0,0 6,10C6,13.31 8.69,16 12.1,16L11.22,18.18C11.08,18.69 11.5,19.2 12.03,19.06L16.5,18C18.26,17.62 19.6,16.19 19.9,14.4L12,4Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">External HDD 2TB</h3>
-                        <p class="text-gray-600 text-sm mb-3">قرص صلب خارجي 2 تيرابايت</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$89</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
-                    <div class="h-48 bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
-                        <svg class="w-24 h-24 text-white" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M9,10V12H7V10H9M13,10V12H11V10H13M17,10V12H15V10H17M19,3A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5A2,2 0 0,1 5,3H19M19,5H5V19H19V5Z"/>
-                        </svg>
-                    </div>
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-2">USB Flash 128GB</h3>
-                        <p class="text-gray-600 text-sm mb-3">فلاش ميموري USB سريع 128 جيجابايت</p>
-                        <div class="flex items-center justify-between">
-                            <span class="price-tag text-sm">$25</span>
-                            <button class="btn-primary text-white px-4 py-1 rounded-lg text-sm">اقرأ المزيد</button>
-                        </div>
+                    <div>
+                        <h5 class="font-bold text-gray-800 mb-3">🎯 Features Implemented</h5>
+                        <ul class="space-y-1 text-gray-700 text-sm">
+                            <li>✅ User registration & login</li>
+                            <li>✅ Profile management</li>
+                            <li>✅ Image upload (JPG only)</li>
+                            <li>✅ Admin panel</li>
+                            <li>✅ CRUD operations</li>
+                            <li>✅ Role-based access control</li>
+                        </ul>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Newsletter Section -->
-    <section class="bg-gradient-to-r from-blue-600 to-purple-600 py-16">
-        <div class="container mx-auto px-4 text-center">
-            <h2 class="text-3xl font-bold text-white mb-4">اشترك في النشرة الإخبارية</h2>
-            <p class="text-blue-100 mb-8 text-lg">احصل على أحدث العروض والمنتجات الجديدة مباشرة في بريدك الإلكتروني</p>
-            <div class="max-w-md mx-auto flex gap-4">
-                <input type="email" placeholder="أدخل بريدك الإلكتروني" class="flex-1 px-4 py-3 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-white">
-                <button class="bg-white text-blue-600 px-8 py-3 rounded-lg font-bold hover:bg-gray-100 transition-colors">اشترك</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Luxury Footer -->
-    <footer class="bg-gray-900 text-white">
-        <!-- Main Footer Content -->
-        <div class="container mx-auto px-4 py-16">
-            <div class="grid lg:grid-cols-5 md:grid-cols-3 gap-8">
-                
-                <!-- Company Info -->
-                <div class="lg:col-span-2">
-                    <div class="flex items-center space-x-4 mb-6">
-                        <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-3 rounded-xl">
-                            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 14H4v-4h11v4zm0-5H4V9h11v4zm5 5h-4V9h4v9z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">متجر اللابتوب</h3>
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-6 sm:py-8 mt-8 sm:mt-16">
+        <div class="container mx-auto px-4 sm:px-6">
+            <div class="text-center">
+                <h4 class="text-lg sm:text-xl lg:text-2xl font-bold mb-4">Ready to Deploy User Management System</h4>
+                <p class="text-blue-100 mb-4 sm:mb-6 text-sm sm:text-base">Complete PHP OOP implementation with all required features</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs sm:text-sm">
+                    <div>
+                        <i class="fas fa-code text-2xl mb-2"></i>
+                        <p>Clean OOP Code</p>
                     </div>
-                    <p class="text-gray-300 mb-6 leading-relaxed">
-                        نحن الوجهة الأولى لأحدث أجهزة اللابتوب والتقنيات المتطورة في المنطقة. نقدم أفضل المنتجات بأسعار تنافسية وخدمة عملاء متميزة.
-                    </p>
-                    
-                    <!-- Social Media -->
-                    <div class="flex space-x-4">
-                        <a href="#" class="bg-blue-600 hover:bg-blue-700 p-3 rounded-full transition-colors">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
-                            </svg>
-                        </a>
-                        <a href="#" class="bg-blue-800 hover:bg-blue-900 p-3 rounded-full transition-colors">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
-                            </svg>
-                        </a>
-                        <a href="#" class="bg-pink-600 hover:bg-pink-700 p-3 rounded-full transition-colors">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001.012.001z"/>
-                            </svg>
-                        </a>
-                        <a href="#" class="bg-red-600 hover:bg-red-700 p-3 rounded-full transition-colors">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                            </svg>
-                        </a>
+                    <div>
+                        <i class="fas fa-database text-2xl mb-2"></i>
+                        <p>MySQL Database</p>
                     </div>
-                </div>
-
-                <!-- Quick Links -->
-                <div>
-                    <h4 class="text-lg font-bold mb-6 text-blue-400">روابط سريعة</h4>
-                    <ul class="space-y-3">
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-blue-500 rounded-full ml-3"></span>الرئيسية
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-blue-500 rounded-full ml-3"></span>من نحن
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-blue-500 rounded-full ml-3"></span>المنتجات
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-blue-500 rounded-full ml-3"></span>العروض الخاصة
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-blue-500 rounded-full ml-3"></span>اتصل بنا
-                        </a></li>
-                    </ul>
-                </div>
-
-                <!-- Product Categories -->
-                <div>
-                    <h4 class="text-lg font-bold mb-6 text-purple-400">فئات المنتجات</h4>
-                    <ul class="space-y-3">
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-purple-500 rounded-full ml-3"></span>أجهزة MacBook
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-purple-500 rounded-full ml-3"></span>أجهزة MSI
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-purple-500 rounded-full ml-3"></span>أجهزة العرض
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-purple-500 rounded-full ml-3"></span>إكسسوارات الألعاب
-                        </a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors flex items-center">
-                            <span class="w-2 h-2 bg-purple-500 rounded-full ml-3"></span>شاشات العرض
-                        </a></li>
-                    </ul>
-                </div>
-
-                <!-- Contact Info -->
-                <div>
-                    <h4 class="text-lg font-bold mb-6 text-green-400">معلومات التواصل</h4>
-                    <div class="space-y-4">
-                        <div class="flex items-start space-x-3">
-                            <div class="bg-green-600 p-2 rounded-lg mt-1">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-white font-medium">العنوان</p>
-                                <p class="text-gray-300 text-sm">الرياض، حي الملك فهد<br>المملكة العربية السعودية</p>
-                            </div>
-                        </div>
-                        
-                        <div class="flex items-start space-x-3">
-                            <div class="bg-green-600 p-2 rounded-lg mt-1">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-white font-medium">الهاتف</p>
-                                <p class="text-gray-300 text-sm">+966 50 123 4567<br>+966 11 456 7890</p>
-                            </div>
-                        </div>
-                        
-                        <div class="flex items-start space-x-3">
-                            <div class="bg-green-600 p-2 rounded-lg mt-1">
-                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-white font-medium">البريد الإلكتروني</p>
-                                <p class="text-gray-300 text-sm">info@laptopstore.com<br>support@laptopstore.com</p>
-                            </div>
-                        </div>
+                    <div>
+                        <i class="fas fa-shield-alt text-2xl mb-2"></i>
+                        <p>Security Features</p>
+                    </div>
+                    <div>
+                        <i class="fas fa-mobile-alt text-2xl mb-2"></i>
+                        <p>Responsive Design</p>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- Bottom Footer -->
-        <div class="border-t border-gray-800">
-            <div class="container mx-auto px-4 py-6">
-                <div class="flex flex-col md:flex-row justify-between items-center">
-                    <div class="text-gray-400 text-sm mb-4 md:mb-0">
-                        &copy; 2024 متجر اللابتوب. جميع الحقوق محفوظة.
-                    </div>
-                    <div class="flex space-x-6 text-sm">
-                        <a href="#" class="text-gray-400 hover:text-white transition-colors">سياسة الخصوصية</a>
-                        <a href="#" class="text-gray-400 hover:text-white transition-colors">شروط الاستخدام</a>
-                        <a href="#" class="text-gray-400 hover:text-white transition-colors">سياسة الإرجاع</a>
-                        <a href="#" class="text-gray-400 hover:text-white transition-colors">الدعم الفني</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Scroll to Top Button -->
-        <button id="scrollToTop" class="fixed bottom-8 left-8 bg-gradient-to-r from-blue-500 to-purple-600 text-white p-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 opacity-0 invisible">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
-            </svg>
-        </button>
     </footer>
 
     <script>
-        // Add smooth scrolling for navigation links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+        // Mobile Sidebar Functions
+        function openSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            
+            sidebar.classList.add('open');
+            overlay.classList.add('show');
+            mobileBtn.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+            mobileBtn.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Navigation functionality
+        function showSection(sectionName) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section-content');
+            sections.forEach(section => section.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            // Update desktop navigation buttons
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'text-blue-700');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            
+            // Update sidebar buttons
+            const sidebarButtons = document.querySelectorAll('.sidebar-btn');
+            sidebarButtons.forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-50', 'text-blue-700', 'border-blue-600');
+                btn.classList.add('text-gray-700', 'hover:bg-gray-50', 'border-transparent');
+                const icon = btn.querySelector('i');
+                if (icon) icon.classList.remove('text-blue-600');
+                if (icon) icon.classList.add('text-gray-600');
+            });
+            
+            // Highlight active desktop button
+            if (event && event.target.classList.contains('nav-btn')) {
+                event.target.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                event.target.classList.add('bg-blue-100', 'text-blue-700');
+            }
+            
+            // Highlight active sidebar button
+            const activeSidebarBtn = document.querySelector(`[onclick*="${sectionName}"].sidebar-btn`);
+            if (activeSidebarBtn) {
+                activeSidebarBtn.classList.add('active', 'bg-blue-50', 'text-blue-700', 'border-blue-600');
+                activeSidebarBtn.classList.remove('text-gray-700', 'hover:bg-gray-50', 'border-transparent');
+                const icon = activeSidebarBtn.querySelector('i');
+                if (icon) {
+                    icon.classList.add('text-blue-600');
+                    icon.classList.remove('text-gray-600');
+                }
+            }
+        }
+
+        // Enhanced animations and interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile Sidebar Event Listeners
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            
+            // Open sidebar
+            mobileMenuBtn.addEventListener('click', openSidebar);
+            
+            // Close sidebar
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+            sidebarOverlay.addEventListener('click', closeSidebar);
+            
+            // Close sidebar on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeSidebar();
                 }
             });
-        });
-
-        // Add click functionality to all "read more" buttons
-        document.querySelectorAll('.btn-primary').forEach(button => {
-            button.addEventListener('click', function() {
-                const productName = this.closest('.bg-white').querySelector('h3').textContent;
-                alert(`تم النقر على منتج: ${productName}\nسيتم توجيهك إلى صفحة التفاصيل قريباً!`);
+            
+            // Prevent sidebar close when clicking inside sidebar
+            document.getElementById('sidebar').addEventListener('click', function(e) {
+                e.stopPropagation();
             });
-        });
-
-        // Newsletter subscription functionality
-        document.querySelector('section button').addEventListener('click', function() {
-            const email = document.querySelector('input[type="email"]').value;
-            if (email) {
-                alert(`شكراً لك! تم تسجيل بريدك الإلكتروني: ${email}\nسنرسل لك أحدث العروض والمنتجات الجديدة.`);
-                document.querySelector('input[type="email"]').value = '';
-            } else {
-                alert('يرجى إدخال بريد إلكتروني صحيح');
-            }
-        });
-
-        // Scroll to top functionality
-        const scrollToTopBtn = document.getElementById('scrollToTop');
-        
-        window.addEventListener('scroll', function() {
-            if (window.pageYOffset > 300) {
-                scrollToTopBtn.classList.remove('opacity-0', 'invisible');
-                scrollToTopBtn.classList.add('opacity-100', 'visible');
-            } else {
-                scrollToTopBtn.classList.add('opacity-0', 'invisible');
-                scrollToTopBtn.classList.remove('opacity-100', 'visible');
-            }
-        });
-
-        scrollToTopBtn.addEventListener('click', function() {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
+            
+            // Touch gestures for mobile sidebar
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+            
+            document.addEventListener('touchstart', function(e) {
+                startX = e.touches[0].clientX;
+                isDragging = true;
             });
-        });
+            
+            document.addEventListener('touchmove', function(e) {
+                if (!isDragging) return;
+                currentX = e.touches[0].clientX;
+                const diffX = startX - currentX;
+                
+                // Swipe left to open sidebar (from right edge)
+                if (startX > window.innerWidth - 50 && diffX < -50) {
+                    openSidebar();
+                    isDragging = false;
+                }
+                
+                // Swipe right to close sidebar
+                if (document.getElementById('sidebar').classList.contains('open') && diffX > 50) {
+                    closeSidebar();
+                    isDragging = false;
+                }
+            });
+            
+            document.addEventListener('touchend', function() {
+                isDragging = false;
+            });
+            // Intersection Observer for slide-in animations
+            const cards = document.querySelectorAll('.card-shadow');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                            entry.target.classList.add('slide-in');
+                        }, index * 100); // Stagger animation
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
 
-        // Add loading animation
-        window.addEventListener('load', function() {
-            document.body.style.opacity = '0';
-            document.body.style.transition = 'opacity 0.5s ease-in-out';
-            setTimeout(() => {
-                document.body.style.opacity = '1';
-            }, 100);
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+                observer.observe(card);
+            });
+
+            // Add parallax effect to header
+            const header = document.querySelector('header');
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const rate = scrolled * -0.5;
+                header.style.transform = `translateY(${rate}px)`;
+            });
+
+            // Add smooth scroll behavior
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Add loading animation
+            const loadingElements = document.querySelectorAll('.float-animation');
+            loadingElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.5}s`;
+            });
+
+            // Enhanced hover effects for cards
+            const hoverCards = document.querySelectorAll('.hover-scale');
+            hoverCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.03)';
+                    this.style.boxShadow = '0 20px 40px rgba(102, 126, 234, 0.15)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                    this.style.boxShadow = '0 4px 15px rgba(0,0,0,0.1)';
+                });
+            });
+
+            // Add typing effect to main title
+            const title = document.querySelector('h1');
+            if (title) {
+                const text = title.textContent;
+                title.textContent = '';
+                let i = 0;
+                const typeWriter = () => {
+                    if (i < text.length) {
+                        title.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(typeWriter, 100);
+                    }
+                };
+                setTimeout(typeWriter, 500);
+            }
+
+            // Add ripple effect to buttons
+            const rippleButtons = document.querySelectorAll('.ripple');
+            rippleButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple-effect');
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
         });
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96e1c1af25da997d',t:'MTc1NTAyMDQxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96f5254b47ef997d',t:'MTc1NTIyMzcyMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
